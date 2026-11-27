@@ -46,7 +46,6 @@ def get_type_list_FR(name_list_EN):
                 nom_fr = translated_name['name']
                 break
         en_2_fr[name] = nom_fr
-    print(en_2_fr)
 
     return en_2_fr
 
