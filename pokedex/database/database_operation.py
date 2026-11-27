@@ -1,8 +1,14 @@
-import database
-import sqlite3
 from database.database import init_connection
-from collections import Counter
+from schemas.SearchPkms_Params import SearchPokemonParams
+from Utilities.utilities import sql_query_build_for_search_pkm as util_query_builder
+
+
+import sqlite3
 import json
+from collections import Counter
+
+
+
 
 def clear_pokemon():
     connection = init_connection()
@@ -19,13 +25,15 @@ def get_type_in_pkmn_type(name: str):
     connection.close()
     return dict(row) if row else None
 
-def insert_types(list_type_fr : str, list_type_en: str):
-    #Possibilité de faire une fonction iterable sur une list de tuple (feu : fire)
+def insert_types(types_dict: dict):
     connection = init_connection()
 
     connection.executemany(
         "INSERT OR IGNORE INTO pokemon_types (id, name, name_fr) VALUES (?, ?, ?)",
-        [(i, en, fr) for i, (en, fr) in enumerate(zip(list_type_en, list_type_fr))],
+        [
+            (i, en, fr)
+            for i, (en, fr) in enumerate(types_dict.items(), start=1)
+        ],
     )
 
     connection.commit()
@@ -110,49 +118,19 @@ def stats_on_pokemon():
     return x
 
 
-def search_pokemon_on_criteria(name, type, min_height, max_height, min_weight, max_weight):
-    list_of_critere_tuples = []
+def search_pokemon_on_criteria(params : SearchPokemonParams):
     rows = []
+    list_of_crit = []
 
-    if name:
-        critere_name = ("name_fr LIKE ?", f"%{name}%")
-        list_of_critere_tuples.append(critere_name)
-    if type:
-        critere_type = (
-            "EXISTS (SELECT 1 FROM json_each(pokemon.types) WHERE value = ? COLLATE NOCASE)",#collate on ignore le uppercase ou lower
-            type
-        )
-        list_of_critere_tuples.append(critere_type)
-
-    if min_height is not None:
-        critere_height_min = ("height >= ?", min_height)
-        list_of_critere_tuples.append(critere_height_min)
-    if max_height is not None:
-        critere_height_max = ("height <= ?", max_height)
-        list_of_critere_tuples.append(critere_height_max)
-
-    if min_weight is not None:
-        critere_weight_min = ("weight >= ?", min_weight*1000)
-        list_of_critere_tuples.append(critere_weight_min)
-    if max_weight is not None:
-        critere_weight_max = ("weight <= ?", max_weight*1000)
-        list_of_critere_tuples.append(critere_weight_max)
-
-    requete = "SELECT * FROM pokemon"
-    if list_of_critere_tuples:
-        requete += " WHERE " + " AND ".join(c[0] for c in list_of_critere_tuples)
-    requete += " ORDER BY number"
-    print(requete, [c[1] for c in list_of_critere_tuples])
+    requete, list_of_crit = util_query_builder(params)
 
     connection = init_connection()
     connection.row_factory = sqlite3.Row
     cursor = connection.cursor()
-    cursor.execute(requete, [c[1] for c in list_of_critere_tuples])
+    cursor.execute(requete, [c[1] for c in list_of_crit])
 
     for row in cursor.fetchall():
         rows.append(dict(row))
-        print(row)
-        print("bonjour je suis la")
 
     connection.close()
 
