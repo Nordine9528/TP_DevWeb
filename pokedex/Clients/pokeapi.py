@@ -1,6 +1,6 @@
 import requests
 
-type_list_FR = []
+_EN_TO_FR = {} #cache
 
 def get_pokemon_from_api(pokemon_id: int):
     response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{pokemon_id}")
@@ -34,7 +34,6 @@ def get_type_list_EN():
 
 
 def get_type_list_FR(name_list_EN):
-    type_list_FR.clear()
     en_2_fr = dict()
 
     for name in name_list_EN:
@@ -53,25 +52,16 @@ def get_type_list_FR(name_list_EN):
 
 
 def get_type_pokemon(pokemon_json):
-    type_list_EN = get_type_list_EN()
-    type1 = type2 = ""
+    global _EN_TO_FR
 
-    if (len(pokemon_json['types']) < 2):
-        type1 = pokemon_json['types'][0]['type']['name']
-    else:
-        type1, type2 = pokemon_json['types'][0]['type']['name'], pokemon_json['types'][1]['type']['name']
+    if not _EN_TO_FR:
+        _EN_TO_FR = get_type_list_FR(get_type_list_EN())
 
-    if len(type_list_FR) != len(type_list_EN):
-        get_type_list_FR(type_list_EN)
+    types_en = [t["type"]["name"] for t in pokemon_json["types"]]
+    types_fr = [_EN_TO_FR.get(t, t) for t in types_en]
 
-    if len(type_list_FR) == len(type_list_EN):
-        for i in range(len(type_list_EN)):
-            j = type_list_EN[i]
-            if j == type1:
-                type1 = type_list_FR[i]
-            if j == type2:
-                type2 = type_list_FR[i]
-
+    type1 = types_fr[0]
+    type2 = types_fr[1] if len(types_fr) > 1 else ""
     return type1, type2
 
 def get_pre_evolution_pokemon(pokemon_id : int):

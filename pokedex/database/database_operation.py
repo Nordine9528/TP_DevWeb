@@ -1,4 +1,12 @@
 from database.database import init_connection
+import json
+
+def clear_pokemon():
+    connection = init_connection()
+    cursor = connection.cursor()
+    cursor.execute("DELETE FROM pokemon")
+    connection.commit()
+    connection.close()
 
 def get_type_in_pkmn_type(name: str):
     connection = init_connection()
@@ -19,3 +27,25 @@ def insert_types(list_type_fr : str, list_type_en: str):
 
     connection.commit()
     connection.close()
+
+def stats_on_completion():
+    connection = init_connection()
+    cursor = connection.cursor()
+    cursor.execute("SELECT COUNT(*) FROM pokemon")
+
+    nb_pokemon = cursor.fetchone()[0]
+    remaining = 151 - nb_pokemon
+    completion = 151 / nb_pokemon
+
+    stats = {
+        "Discovered": nb_pokemon,
+        "Remaining": remaining,
+        "Completion Percentage": completion,
+    }
+    return json.dumps(stats)
+
+def stats_on_types():
+    connection = init_connection()
+    cursor = connection.cursor()
+    cursor.execute("SELECT COUNT() FROM pokemon")
+

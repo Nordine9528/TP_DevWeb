@@ -1,8 +1,10 @@
 from fastapi import FastAPI, HTTPException
 
-from database import database
+from database import database, database_operation
 from schemas.pokemon import Pokemon
 from Services import pokemon_service
+
+
 
 app = FastAPI()
 
@@ -20,3 +22,11 @@ def scan_pokemon(number: int):
         return pokemon_service.scan_pokemon(number)
     except pokemon_service.PokemonAlreadyScannedError:
         raise HTTPException(status_code=409, detail="Pokémon déjà enregistré")
+
+@app.get("/stats")
+def stats():
+    database_operation.stats_on_completion()
+
+@app.get("/stats/types")
+def stats_types():
+    database_operation.stats_on_types()

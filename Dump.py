@@ -1,6 +1,8 @@
 import requests
 
-url = "http://127.0.0.1:8000/pokemons/99/scan"
+
+pokemon_id = int(input("Pokemon ID : "))
+url = f"http://127.0.0.1:8000/pokemons/{pokemon_id}/scan"
 r = requests.get(url)
 print(r.status_code)
 
