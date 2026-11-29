@@ -1,10 +1,14 @@
 from Clients import pokeapi as f_pokapi
-from database import database_operation
+from database import database_operation as db_ops
 from repositories import pokemon_repository
 from schemas.pokemon import Pokemon
+from schemas.evolution import EvolutionNode
 
 
 class PokemonAlreadyScannedError(Exception):
+    pass
+
+class PokemonNotFoundError(Exception):
     pass
 
 def scan_pokemon(pokemon_id: int) -> Pokemon:
@@ -36,3 +40,24 @@ def scan_pokemon(pokemon_id: int) -> Pokemon:
     pokemon_repository.insert_evolutions(pairs)
     return pokemon
 
+def get_premier_de_la_chaine(number: int):
+    parent = db_ops.get_pre_evolution_number(number)
+    while parent is not None:
+        number = parent
+        parent = db_ops.get_pre_evolution_number(number)
+    return number
+
+
+def construire_arbre_evolution(number: int) -> EvolutionNode:
+    pokemon = pokemon_repository.get_pokemon_by_number(number)
+    name = pokemon.name_fr if pokemon else "?"
+    children = [construire_arbre_evolution(child) for child in db_ops.get_evolutions_directes_numbers(number)]
+    evolution = EvolutionNode(number=number, name=name, evolutions=children)
+    return evolution
+
+
+def get_evolution_chain(number: int) -> EvolutionNode:
+    if pokemon_repository.get_pokemon_by_number(number) is None:
+        raise PokemonNotFoundError(number)
+    arbre_evolution = construire_arbre_evolution(get_premier_de_la_chaine(number))
+    return arbre_evolution

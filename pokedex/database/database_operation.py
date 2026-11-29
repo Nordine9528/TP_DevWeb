@@ -163,3 +163,22 @@ def init_types():
     types_dict = get_type_list_FR(types_en)
     insert_types(types_dict)
 
+
+def get_pre_evolution_number(number: int):
+    connection = init_connection()
+    row = connection.execute(
+        "SELECT from_number FROM pokemon_evolutions WHERE to_number = ? LIMIT 1",
+        (number,),
+    ).fetchone()
+    connection.close()
+    return row["from_number"] if row else None
+
+
+def get_evolutions_directes_numbers(number: int):
+    connection = init_connection()
+    rows = connection.execute(
+        "SELECT to_number FROM pokemon_evolutions WHERE from_number = ? ORDER BY to_number",
+        (number,),
+    ).fetchall()
+    connection.close()
+    return [row["to_number"] for row in rows]

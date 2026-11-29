@@ -1,11 +1,21 @@
 import requests
+import random
 
 
+'''
+for i in range (25):
+    pokemon_id = random.randint(1,151)
+    print(pokemon_id)
+    url = f"http://127.0.0.1:8000/pokemons/{pokemon_id}/scan"
+    r = requests.get(url)
+    print(r.status_code)
+'''
 pokemon_id = int(input("Pokemon ID : "))
-url = f"http://127.0.0.1:8000/pokemons/{pokemon_id}/scan"
-#url = f"http://127.0.0.1:8000/search"
+url = f"http://127.0.0.1:8000/pokemons/{pokemon_id}/evolutions"
 r = requests.get(url)
+print(r.json())
 print(r.status_code)
+
 
 ''' 
 print(f"Numero : {req_json['id']}")
