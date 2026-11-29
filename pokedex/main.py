@@ -11,7 +11,7 @@ from Services import pokemon_service
 app = FastAPI()
 
 database.init_db()
-
+database_operation.init_types()
 
 @app.get("/health")
 def get_health():

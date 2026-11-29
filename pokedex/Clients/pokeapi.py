@@ -25,18 +25,19 @@ def get_pokemon_fr_name(pokemon_id: int):
 def get_type_list_EN():
     response = requests.get("https://pokeapi.co/api/v2/type")
     response_json = response.json()
-    type_list_EN = []
+    type_list_en = []
+    result = response_json['results']
 
-    for i in range(len(response_json['results'])):
-        type_list_EN.append(response_json['results'][i]['name'])
+    for i in range(len(result)):
+        type_list_en.append(result[i]['name'])
 
-    return type_list_EN #liste de chaine de caractere
+    return type_list_en #liste de chaine de caractere
 
 
-def get_type_list_FR(name_list_EN):
+def get_type_list_FR(name_list_en):
     en_2_fr = dict()
 
-    for name in name_list_EN:
+    for name in name_list_en:
         response = requests.get(f"https://pokeapi.co/api/v2/type/{name}")
         response_json = response.json()
 

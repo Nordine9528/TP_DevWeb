@@ -1,3 +1,4 @@
+from Clients.pokeapi import get_type_list_EN, get_type_list_FR
 from database.database import init_connection
 from schemas.SearchPkms_Params import SearchPokemonParams
 from Utilities.utilities import sql_query_build_for_search_pkm as util_query_builder
@@ -9,13 +10,23 @@ from collections import Counter
 
 
 
-
 def clear_pokemon():
     connection = init_connection()
     cursor = connection.cursor()
     cursor.execute("DELETE FROM pokemon")
     connection.commit()
     connection.close()
+
+def init_connection_db_show_tables():
+    connection = sqlite3.connect("pokedex.db")
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT name FROM sqlite_master WHERE type = 'table';")
+    tables = cursor.fetchall()
+
+    print([t[0] for t in tables])
+    connection.close()
+
 
 def get_type_in_pkmn_type(name: str):
     connection = init_connection()
@@ -38,6 +49,15 @@ def insert_types(types_dict: dict):
 
     connection.commit()
     connection.close()
+
+def count_types():
+    connection = init_connection()
+    cursor = connection.cursor()
+    cursor.execute("SELECT COUNT(*) FROM pokemon_types")
+    nb_type_in_table = cursor.fetchone()[0]
+
+    return nb_type_in_table
+
 
 def stats_on_completion():
     connection = init_connection()
@@ -135,3 +155,11 @@ def search_pokemon_on_criteria(params : SearchPokemonParams):
     connection.close()
 
     return rows
+
+def init_types():
+    if count_types() > 0:
+        return
+    types_en = get_type_list_EN()
+    types_dict = get_type_list_FR(types_en)
+    insert_types(types_dict)
+

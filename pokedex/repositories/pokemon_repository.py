@@ -49,4 +49,3 @@ def insert_pokemon(pokemon: Pokemon):
     #return qlqchose print ou jsp
 
 
-

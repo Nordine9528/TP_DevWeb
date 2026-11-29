@@ -1,4 +1,5 @@
 from Clients import pokeapi as f_pokapi
+from database import database_operation
 from repositories import pokemon_repository
 from schemas.pokemon import Pokemon
 
@@ -32,3 +33,4 @@ def scan_pokemon(pokemon_id: int) -> Pokemon:
 
     pokemon_repository.insert_pokemon(pokemon)
     return pokemon
+
