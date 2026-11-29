@@ -41,3 +41,19 @@ def sql_query_build_for_search_pkm(params : SearchPkms_Params):
     requete += " ORDER BY number"
 
     return requete, list_of_critere_tuples
+
+
+def id_from_url(url: str):
+    return int(url.rstrip("/").split("/")[-1])
+
+def extract_pairs(node: dict):
+    from_id = id_from_url(node["species"]["url"])
+    pairs = []
+
+    for node in node["evolves_to"]:
+        to_id = id_from_url(node["species"]["url"])
+        if from_id <= 151 and to_id <= 151:      #1ere gen only
+            pairs.append((from_id, to_id))
+        pairs += extract_pairs(node)
+
+    return pairs

@@ -32,5 +32,7 @@ def scan_pokemon(pokemon_id: int) -> Pokemon:
 
 
     pokemon_repository.insert_pokemon(pokemon)
+    pairs = f_pokapi.get_chaine_evolution(pokemon_id)
+    pokemon_repository.insert_evolutions(pairs)
     return pokemon
 

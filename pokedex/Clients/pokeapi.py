@@ -1,4 +1,5 @@
 import requests
+from Utilities.utilities import extract_pairs
 
 _EN_TO_FR = {} #cache
 
@@ -34,7 +35,7 @@ def get_type_list_EN():
     return type_list_en #liste de chaine de caractere
 
 
-def get_type_list_FR(name_list_en):
+def get_type_list_FR(name_list_en: list [str]):
     en_2_fr = dict()
 
     for name in name_list_en:
@@ -64,7 +65,7 @@ def get_type_pokemon(pokemon_json):
     type2 = types_fr[1] if len(types_fr) > 1 else ""
     return type1, type2
 
-def get_pre_evolution_pokemon(pokemon_id : int):
+def get_pre_evolution_pokemon(pokemon_id: int):
     response = requests.get(f"https://pokeapi.co/api/v2/pokemon-species/{pokemon_id}")
     response_json = response.json()
 
@@ -82,3 +83,15 @@ def get_pre_evolution_pokemon(pokemon_id : int):
 
     return pre_evl_pokemon_name, pre_evl_pokemon_id
 
+
+def get_chaine_evolution(pokemon_id: int):
+    r1 = requests.get(f"https://pokeapi.co/api/v2/pokemon-species/{pokemon_id}")
+    r1_json = r1.json()
+    chaine_url = r1_json["evolution_chain"]["url"]
+
+    r2 = requests.get(chaine_url)
+    r2_json = r2.json()
+
+    chaine = r2_json["chain"]
+
+    return extract_pairs(chaine)

@@ -49,3 +49,12 @@ def insert_pokemon(pokemon: Pokemon):
     #return qlqchose print ou jsp
 
 
+def insert_evolutions(pairs: list[tuple]):
+    connection = init_connection()
+    connection.executemany(
+        "INSERT OR IGNORE INTO pokemon_evolutions (from_number, to_number) VALUES (?, ?)",
+        pairs,
+    )
+    connection.commit()
+    connection.close()
+
