@@ -11,6 +11,9 @@ class PokemonAlreadyScannedError(Exception):
 class PokemonNotFoundError(Exception):
     pass
 
+class TablePokemonIsEmptyError(Exception):
+    pass
+
 def scan_pokemon(pokemon_id: int) -> Pokemon:
     if pokemon_repository.get_pokemon_by_number(pokemon_id):
         raise PokemonAlreadyScannedError(pokemon_id)
@@ -61,3 +64,17 @@ def get_evolution_chain(number: int) -> EvolutionNode:
         raise PokemonNotFoundError(number)
     arbre_evolution = construire_arbre_evolution(get_premier_de_la_chaine(number))
     return arbre_evolution
+
+def get_pokemon_with_id(number: int) -> Pokemon | None:
+    if number <= 151:
+        pokemon = pokemon_repository.get_pokemon_by_number(number)
+        return pokemon_repository.get_pokemon_by_number(number)
+    else:
+        raise PokemonNotFoundError(number)
+
+def get_all_pokemon() -> list[Pokemon] | None:
+    list_pokemon = pokemon_repository.get_all_pokemon()
+    return list_pokemon
+
+    if list_pokemon is None:
+        raise TablePokemonIsEmptyError(list_pokemon)

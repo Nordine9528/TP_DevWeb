@@ -58,3 +58,15 @@ def insert_evolutions(pairs: list[tuple]):
     connection.commit()
     connection.close()
 
+def get_all_pokemon() -> list[Pokemon] | None:
+    connection = init_connection()
+    rows = connection.execute("SELECT * FROM pokemon ORDER BY number").fetchall()
+    connection.close()
+
+    if rows is None:
+        return None
+
+    return [
+        Pokemon(**{**dict(row), "types": json.loads(row["types"])})
+        for row in rows
+    ]

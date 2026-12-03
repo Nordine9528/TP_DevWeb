@@ -1,15 +1,23 @@
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Depends, Path
 from typing import Annotated
+from fastapi.middleware.cors import CORSMiddleware
 
 from database import database, database_operation
 from schemas.evolution import EvolutionNode
 from schemas.pokemon import Pokemon
 from schemas.SearchPkms_Params import SearchPokemonParams
 from Services import pokemon_service
-
+from core.security import verify_token
 
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 database.init_db()
 database_operation.init_types()
@@ -20,7 +28,7 @@ def get_health():
     return {"status": "ok"}
 
 
-@app.get("/pokemons/{number}/scan", response_model=Pokemon)
+@app.get("/pokemons/{number}/scan", response_model=Pokemon, dependencies=[Depends(verify_token)])
 def scan_pokemon(number: int):
     try:
         return pokemon_service.scan_pokemon(number)
@@ -49,3 +57,14 @@ def get_evolutions(number: int):
         return pokemon_service.get_evolution_chain(number)
     except pokemon_service.PokemonNotFoundError:
         raise HTTPException(status_code=404, detail="Pokémon non trouvé")
+
+@app.get("/pokemons", response_model=list[Pokemon])
+def list_pokemons():
+    return pokemon_service.get_all_pokemon()
+
+@app.get("/pokemons/{number}", response_model=Pokemon)
+def get_pokemon(number: int):
+    pokemon = pokemon_service.get_pokemon_with_id(number)
+    if pokemon is None:
+        raise HTTPException(status_code=404, detail="Pokémon non enregistré")
+    return pokemon
