@@ -33,7 +33,7 @@ def scan_pokemon(number: int):
     try:
         return pokemon_service.scan_pokemon(number)
     except pokemon_service.PokemonAlreadyScannedError:
-        raise HTTPException(status_code=409, detail="Pokémon déjà enregistré")
+        raise HTTPException(status_code=409, detail="Pokemon deja enregistre")
 
 @app.get("/stats")
 def stats():
@@ -56,15 +56,15 @@ def get_evolutions(number: int):
     try:
         return pokemon_service.get_evolution_chain(number)
     except pokemon_service.PokemonNotFoundError:
-        raise HTTPException(status_code=404, detail="Pokémon non trouvé")
+        raise HTTPException(status_code=404, detail="Pokemon non trouve")
 
 @app.get("/pokemons", response_model=list[Pokemon])
-def list_pokemons():
+def list_pokemon():
     return pokemon_service.get_all_pokemon()
 
 @app.get("/pokemons/{number}", response_model=Pokemon)
 def get_pokemon(number: int):
     pokemon = pokemon_service.get_pokemon_with_id(number)
     if pokemon is None:
-        raise HTTPException(status_code=404, detail="Pokémon non enregistré")
+        raise HTTPException(status_code=404, detail="Pokemon non ennregistre dans la DB")
     return pokemon

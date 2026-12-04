@@ -43,7 +43,7 @@ def scan_pokemon(pokemon_id: int) -> Pokemon:
     pokemon_repository.insert_evolutions(pairs)
     return pokemon
 
-def get_premier_de_la_chaine(number: int):
+def get_premier_de_la_chaine(number: int) -> int | None:
     parent = db_ops.get_pre_evolution_number(number)
     while parent is not None:
         number = parent
@@ -64,6 +64,7 @@ def get_evolution_chain(number: int) -> EvolutionNode:
         raise PokemonNotFoundError(number)
     arbre_evolution = construire_arbre_evolution(get_premier_de_la_chaine(number))
     return arbre_evolution
+
 
 def get_pokemon_with_id(number: int) -> Pokemon | None:
     if number <= 151:
