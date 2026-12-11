@@ -3,12 +3,12 @@ from typing import Annotated
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import database, database_operation
-from schemas.evolution import EvolutionNode
-from schemas.pokemon import Pokemon
-from schemas.SearchPkms_Params import SearchPokemonParams
-from schemas.attacks import Attack
-from Services import pokemon_service, attack_sevice
-from core.security import verify_token
+from pokedex.schemas.evolution import EvolutionNode
+from pokedex.schemas.pokemon import Pokemon
+from pokedex.schemas.SearchPkms_Params import SearchPokemonParams
+from pokedex.schemas.attacks import Attack
+from pokedex.Services import pokemon_service, attack_sevice
+from pokedex.core.security import verify_token
 
 
 app = FastAPI()

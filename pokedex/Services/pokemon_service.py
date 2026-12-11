@@ -1,9 +1,9 @@
-from Clients import pokeapi as f_pokapi
-from database import database_operation as db_ops
-from repositories import pokemon_repository
-from schemas.pokemon import Pokemon
-from schemas.evolution import EvolutionNode
-from Services import attack_sevice
+from pokedex.Clients import pokeapi as f_pokapi
+from pokedex.database import database_operation as db_ops
+from pokedex.repositories import pokemon_repository
+from pokedex.schemas.pokemon import Pokemon
+from pokedex.schemas.evolution import EvolutionNode
+from pokedex.Services import attack_sevice
 
 
 class PokemonAlreadyScannedError(Exception):

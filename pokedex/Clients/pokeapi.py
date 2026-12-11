@@ -1,5 +1,5 @@
 import requests
-from Utilities.utilities import extract_pairs
+from pokedex.Utilities.utilities import extract_pairs
 
 _EN_TO_FR = {} #cache
 

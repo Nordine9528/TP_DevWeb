@@ -1,4 +1,4 @@
-from schemas import SearchPkms_Params
+from pokedex.schemas import SearchPkms_Params
 
 
 def sql_query_build_for_search_pkm(params : SearchPkms_Params):

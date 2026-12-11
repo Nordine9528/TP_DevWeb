@@ -1,9 +1,9 @@
-from Clients import pokeapi as f_pokapi
-from Utilities.utilities import get_fr_name
-from database import database_operation as db_ops
-from repositories import attack_repository, pokemon_repository
-from schemas.attacks import Attack
-from schemas.pokemon import Pokemon
+from pokedex.Clients import pokeapi as f_pokapi
+from pokedex.Utilities.utilities import get_fr_name
+from pokedex.database import database_operation as db_ops
+from pokedex.repositories import attack_repository, pokemon_repository
+from pokedex.schemas.attacks import Attack
+from pokedex.schemas.pokemon import Pokemon
 
 
 class AttackNotFoundError(Exception):
@@ -38,7 +38,7 @@ def get_abilities_from_pokemon_json(pokemon_json):
 
 def get_attacks_of_pokemon(number: int) -> list[Attack]:
     if pokemon_repository.get_pokemon_by_number(number) is None:
-        from Services.pokemon_service import PokemonNotFoundError
+        from pokedex.Services.pokemon_service import PokemonNotFoundError
         raise PokemonNotFoundError(number)
     return attack_repository.get_attacks_of_pokemon(number)
 

@@ -40,6 +40,7 @@ def init_db():
             PRIMARY KEY (from_number, to_number)
         )
     """)
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS attacks (
             id INTEGER PRIMARY KEY,
@@ -55,7 +56,7 @@ def init_db():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS pokemon_attacks (
             pokemon_id INTEGER NOT NULL,
-            attack_id INTEGER NOT NULL,
+            attack_id INTEGER NOT NULL
         )
     """)
 

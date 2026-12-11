@@ -1,7 +1,7 @@
-from Clients.pokeapi import get_type_list_EN, get_type_list_FR
-from database.database import init_connection
-from schemas.SearchPkms_Params import SearchPokemonParams
-from Utilities.utilities import sql_query_build_for_search_pkm as util_query_builder
+from pokedex.Clients.pokeapi import get_type_list_EN, get_type_list_FR
+from pokedex.database.database import init_connection
+from pokedex.schemas.SearchPkms_Params import SearchPokemonParams
+from pokedex.Utilities.utilities import sql_query_build_for_search_pkm as util_query_builder
 
 
 import sqlite3

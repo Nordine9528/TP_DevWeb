@@ -1,6 +1,6 @@
 import json
-from database.database import init_connection
-from schemas.pokemon import Pokemon
+from pokedex.database.database import init_connection
+from pokedex.schemas.pokemon import Pokemon
 
 
 def get_pokemon_by_number(number: int) -> Pokemon | None:
