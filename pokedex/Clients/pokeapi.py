@@ -95,3 +95,9 @@ def get_chaine_evolution(pokemon_id: int):
     chaine = r2_json["chain"]
 
     return extract_pairs(chaine)
+
+def get_pokemon_attacks(pokemon_id: int) -> list[dict]:
+    response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{pokemon_id}")
+    response_json = response.json()
+
+    return response_json["abilities"]

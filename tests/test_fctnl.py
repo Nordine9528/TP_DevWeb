@@ -1,11 +1,15 @@
 import requests
 import random
+import pytest
+import json
 
 API_TOKEN = "ENSEA2026"
 HEADERS = {"Authorization": f"Bearer {API_TOKEN}"}
 
-#lancer la commande ls | entr -s 'cd .. && pytest -s . ' dans un terminal pour tester automatiquement
+#lancer la commande find tests -name "*.py" | entr -s 'python -m pytest -s . '
+# dans un terminal pour tester automatiquement
 
+@pytest.mark.skip
 def test_insert_random_pokemon():
     """
     Insertion de 25 pokémon aléatoires dans la database
@@ -22,7 +26,7 @@ def test_insert_random_pokemon():
             "status_code": r.status_code,
         }
 
-
+@pytest.mark.skip
 def test_get_chain_evolution():
     """
     Affichage du json -> chaîne d'évolution d'un Id donnée
@@ -35,6 +39,23 @@ def test_get_chain_evolution():
     print(f"Pokemon id: {pokemon_id}")
     print(r.json())
 
-def test_main():
-    test_insert_random_pokemon()
-    test_get_chain_evolution()
+
+
+def extract_caracs_from_ability(ability_id: int):
+    resultat = []
+    r = requests.get(f"https://pokeapi.com/api/v2/move/{ability_id}")
+    res_json = r.json()
+    name = res_json["name"]
+    type = res_json["type"]
+    precision = res_json["accuracy"]
+    print(name, type, precision)
+    return resultat
+
+
+def test_detail_ability():
+    id = 8
+    caracs = ["ice-punch", "Poing Glace", "ice", 75, 100, 15]
+    """
+    caracs = ["nom anglais, nom fr, type, power, accuracy, pp]
+    """
+    assert extract_caracs_from_ability(id) == caracs

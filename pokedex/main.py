@@ -6,7 +6,8 @@ from database import database, database_operation
 from schemas.evolution import EvolutionNode
 from schemas.pokemon import Pokemon
 from schemas.SearchPkms_Params import SearchPokemonParams
-from Services import pokemon_service
+from schemas.attacks import Attack
+from Services import pokemon_service, attack_sevice
 from core.security import verify_token
 
 
@@ -68,3 +69,18 @@ def get_pokemon(number: int):
     if pokemon is None:
         raise HTTPException(status_code=404, detail="Pokemon non ennregistre dans la DB")
     return pokemon
+
+@app.get("/pokemons/{number}/attacks", response_model=list[Attack])
+def get_pokemon_attacks(number: int):
+    try:
+        return attack_sevice.get_attacks_of_pokemon(number)
+    except pokemon_service.PokemonNotFoundError:
+        raise HTTPException(status_code=404, detail="Pokemon non trouve")
+
+
+@app.get("/attacks/{attack_id}/pokemons", response_model=list[Pokemon])
+def get_pokemons_with_attack(attack_id: int):
+    try:
+        return attack_sevice.get_pokemons_with_attack(attack_id)
+    except attack_sevice.AttackNotFoundError:
+        raise HTTPException(status_code=404, detail="Attaque non trouvee")

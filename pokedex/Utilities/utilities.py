@@ -57,3 +57,13 @@ def extract_pairs(node: dict):
         pairs += extract_pairs(node)
 
     return pairs
+
+
+def get_fr_name(names: list[dict]) -> str:
+    name_fr = ""
+    for n in names:
+        if n["language"]["name"] == "fr":
+            return n["name"]
+        else:
+            pass
+    return name_fr

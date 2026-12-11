@@ -3,6 +3,7 @@ from database import database_operation as db_ops
 from repositories import pokemon_repository
 from schemas.pokemon import Pokemon
 from schemas.evolution import EvolutionNode
+from Services import attack_sevice
 
 
 class PokemonAlreadyScannedError(Exception):
@@ -41,6 +42,8 @@ def scan_pokemon(pokemon_id: int) -> Pokemon:
     pokemon_repository.insert_pokemon(pokemon)
     pairs = f_pokapi.get_chaine_evolution(pokemon_id)
     pokemon_repository.insert_evolutions(pairs)
+
+    attack_sevice.scan_attacks_of_pokemon(pokemon.number, r_json)
     return pokemon
 
 def get_premier_de_la_chaine(number: int) -> int | None:
