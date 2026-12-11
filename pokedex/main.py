@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Query, Depends, Path
 from typing import Annotated
 from fastapi.middleware.cors import CORSMiddleware
 
-from database import database, database_operation
+from .database import database, database_operation
 from schemas.evolution import EvolutionNode
 from schemas.pokemon import Pokemon
 from schemas.SearchPkms_Params import SearchPokemonParams
