@@ -41,21 +41,22 @@ def test_get_chain_evolution():
 
 
 
-def extract_caracs_from_ability(ability_id: int):
-    resultat = []
-    r = requests.get(f"https://pokeapi.com/api/v2/move/{ability_id}")
-    res_json = r.json()
-    name = res_json["name"]
-    type = res_json["type"]
-    precision = res_json["accuracy"]
-    print(name, type, precision)
-    return resultat
+
 
 
 def test_detail_ability():
     id = 8
-    caracs = ["ice-punch", "Poing Glace", "ice", 75, 100, 15]
+
+    caracs ={
+        "id":8,
+        "name":"ice-punch",
+        "name_fr":"Poing Glace",
+        "type":"ice",
+        "power":75,
+        "accuracy":100,
+        "pp":15,
+    }
     """
-    caracs = ["nom anglais, nom fr, type, power, accuracy, pp]
+    caracs = ["nom anglais, nom fr, type, power, accuracy, pp] 
     """
     assert extract_caracs_from_ability(id) == caracs
