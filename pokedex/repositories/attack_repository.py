@@ -72,15 +72,3 @@ def get_pokemons_with_attack(attack_id: int) -> list[Pokemon]:
     ).fetchall()
     connection.close()
     return [Pokemon(**{**dict(r), "types": json.loads(r["types"])}) for r in rows]
-
-
-def extract_attack_idfrom_ability(abilities_dict : dict):
-    ability = abilities_dict["ability"]
-    ability_url = ability["url"]
-    ability_id = int(ability_url.rstrip("/").split("/")[-1])
-    return ability_id
-
-
-
-
-

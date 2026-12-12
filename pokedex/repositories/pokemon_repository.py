@@ -2,27 +2,30 @@ import json
 from pokedex.database.database import init_connection
 from pokedex.schemas.pokemon import Pokemon
 
-
-def get_pokemon_by_number(number: int) -> Pokemon | None:
+def pokemon_exist(number: int):
     connection = init_connection()
     row = connection.execute(
         "SELECT * FROM pokemon WHERE number = ?", (number,)
     ).fetchone()
     connection.close()
 
-    if row is None:
-        return None
+    return None if row is None else row
 
-    return Pokemon(
-        number=row["number"],
-        name=row["name"],
-        name_fr=row["name_fr"],
-        types=json.loads(row["types"]),          # texte JSON -> liste
-        image_url=row["image_url"],
-        height=row["height"],
-        weight=row["weight"],
-        evolves_from_number=row["evolves_from_number"],
-    )
+def get_pokemon_by_number(number: int) -> Pokemon | None:
+    pokemon_in_db = pokemon_exist(number)
+    if pokemon_in_db is None:
+        return None
+    else:
+        return Pokemon(
+            number=pokemon_in_db["number"],
+            name=pokemon_in_db["name"],
+            name_fr=pokemon_in_db["name_fr"],
+            types=json.loads(pokemon_in_db["types"]),          # texte JSON -> liste
+            image_url=pokemon_in_db["image_url"],
+            height=pokemon_in_db["height"],
+            weight=pokemon_in_db["weight"],
+            evolves_from_number=pokemon_in_db["evolves_from_number"],
+        )
 
 
 def insert_pokemon(pokemon: Pokemon):

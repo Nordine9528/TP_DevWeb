@@ -96,18 +96,17 @@ def get_chaine_evolution(pokemon_id: int):
 
     return extract_pairs(chaine)
 
-def get_pokemon_attacks(pokemon_id: int) -> int:
+def get_pokemon_ability_ids(pokemon_id: int) -> list[int]:
     response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{pokemon_id}")
     response_json = response.json()
 
-    ability = response_json["abilities"]
-    ability_url = ability["url"]
-    ability_id = int(ability_url.rstrip("/").split("/")[-1])
-    return ability_id
+    return [
+        int(move["move"]["url"].rstrip("/").split("/")[-1])
+        for move in response_json["moves"]
+    ]
 
 
-def get_extract_caracs_from_ability(ability_id: int):
-    resultat = []
+def get_extract_specs_from_ability(ability_id: int):
     r = requests.get(f"https://pokeapi.co/api/v2/move/{ability_id}")
     data = r.json()
 

@@ -3,13 +3,16 @@ from typing import Annotated
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import database, database_operation
+
 from pokedex.schemas.evolution import EvolutionNode
 from pokedex.schemas.pokemon import Pokemon
 from pokedex.schemas.SearchPkms_Params import SearchPokemonParams
 from pokedex.schemas.attacks import Attack
+
 from pokedex.Services import pokemon_service, attack_sevice
 from pokedex.core.security import verify_token
 
+from pokedex.core.exceptions import PokemonNotFoundError, AttackNotFoundError, PokemonAlreadyScannedError
 
 app = FastAPI()
 
@@ -33,7 +36,7 @@ def get_health():
 def scan_pokemon(number: int):
     try:
         return pokemon_service.scan_pokemon(number)
-    except pokemon_service.PokemonAlreadyScannedError:
+    except PokemonAlreadyScannedError:
         raise HTTPException(status_code=409, detail="Pokemon deja enregistre")
 
 @app.get("/stats")
@@ -56,7 +59,7 @@ async def search_pokemon_route(params: Annotated[SearchPokemonParams, Query()]):
 def get_evolutions(number: int):
     try:
         return pokemon_service.get_evolution_chain(number)
-    except pokemon_service.PokemonNotFoundError:
+    except PokemonNotFoundError:
         raise HTTPException(status_code=404, detail="Pokemon non trouve")
 
 @app.get("/pokemons", response_model=list[Pokemon])
@@ -71,16 +74,16 @@ def get_pokemon(number: int):
     return pokemon
 
 @app.get("/pokemons/{number}/attacks", response_model=list[Attack])
-def get_pokemon_attacks(number: int):
+def read_pokemon_attacks(number: int):
     try:
-        return attack_sevice.get_attacks_of_pokemon(number)
+        return attack_sevice.get_pokemon_attacks(number)
     except pokemon_service.PokemonNotFoundError:
-        raise HTTPException(status_code=404, detail="Pokemon non trouve")
+        raise HTTPException(status_code=404, detail=f"Pokemon id={number} introuvable")
 
 
 @app.get("/attacks/{attack_id}/pokemons", response_model=list[Pokemon])
 def get_pokemons_with_attack(attack_id: int):
     try:
         return attack_sevice.get_pokemons_with_attack(attack_id)
-    except attack_sevice.AttackNotFoundError:
+    except AttackNotFoundError:
         raise HTTPException(status_code=404, detail="Attaque non trouvee")

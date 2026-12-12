@@ -4,16 +4,9 @@ from pokedex.repositories import pokemon_repository
 from pokedex.schemas.pokemon import Pokemon
 from pokedex.schemas.evolution import EvolutionNode
 from pokedex.Services import attack_sevice
+from pokedex.core.exceptions import PokemonNotFoundError, PokemonAlreadyScannedError, TablePokemonIsEmptyError
 
 
-class PokemonAlreadyScannedError(Exception):
-    pass
-
-class PokemonNotFoundError(Exception):
-    pass
-
-class TablePokemonIsEmptyError(Exception):
-    pass
 
 def scan_pokemon(pokemon_id: int) -> Pokemon:
     if pokemon_repository.get_pokemon_by_number(pokemon_id):
@@ -43,7 +36,7 @@ def scan_pokemon(pokemon_id: int) -> Pokemon:
     pairs = f_pokapi.get_chaine_evolution(pokemon_id)
     pokemon_repository.insert_evolutions(pairs)
 
-    attack_sevice.scan_attacks_of_pokemon(pokemon.number, r_json)
+    attack_sevice.scan_attacks_of_pokemon(pokemon.number)
     return pokemon
 
 def get_premier_de_la_chaine(number: int) -> int | None:
@@ -76,9 +69,12 @@ def get_pokemon_with_id(number: int) -> Pokemon | None:
     else:
         raise PokemonNotFoundError(number)
 
+
 def get_all_pokemon() -> list[Pokemon] | None:
     list_pokemon = pokemon_repository.get_all_pokemon()
-    return list_pokemon
 
     if list_pokemon is None:
         raise TablePokemonIsEmptyError(list_pokemon)
+
+    return list_pokemon
+
