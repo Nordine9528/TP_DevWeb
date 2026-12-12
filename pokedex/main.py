@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Query, Depends, Path
+from fastapi import FastAPI, HTTPException, Query, Depends, BackgroundTasks
 from typing import Annotated
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -33,27 +33,35 @@ def get_health():
 
 
 @app.get("/pokemons/{number}/scan", response_model=Pokemon, dependencies=[Depends(verify_token)])
-def scan_pokemon(number: int):
+def scan_pokemon(number: int, background_tasks: BackgroundTasks):
     try:
-        return pokemon_service.scan_pokemon(number)
+        pokemon = pokemon_service.scan_pokemon(number)
     except PokemonAlreadyScannedError:
         raise HTTPException(status_code=409, detail="Pokemon deja enregistre")
+
+    background_tasks.add_task(attack_sevice.scan_attacks_of_pokemon, number)
+    return pokemon
+
 
 @app.get("/stats")
 def stats():
     return database_operation.stats_on_completion()
 
+
 @app.get("/stats/types")
 def stats_on_type():
     return database_operation.stats_on_type()
+
 
 @app.get("/stats/records")
 def stats_on_records():
     return database_operation.stats_on_pokemon()
 
+
 @app.get("/search")
 async def search_pokemon_route(params: Annotated[SearchPokemonParams, Query()]):
     return database_operation.search_pokemon_on_criteria(params)
+
 
 @app.get("/pokemons/{number}/evolutions", response_model=EvolutionNode)
 def get_evolutions(number: int):
@@ -62,9 +70,11 @@ def get_evolutions(number: int):
     except PokemonNotFoundError:
         raise HTTPException(status_code=404, detail="Pokemon non trouve")
 
+
 @app.get("/pokemons", response_model=list[Pokemon])
 def list_pokemon():
     return pokemon_service.get_all_pokemon()
+
 
 @app.get("/pokemons/{number}", response_model=Pokemon)
 def get_pokemon(number: int):
@@ -72,6 +82,7 @@ def get_pokemon(number: int):
     if pokemon is None:
         raise HTTPException(status_code=404, detail="Pokemon non ennregistre dans la DB")
     return pokemon
+
 
 @app.get("/pokemons/{number}/attacks", response_model=list[Attack])
 def read_pokemon_attacks(number: int):

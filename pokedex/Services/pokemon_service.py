@@ -3,7 +3,6 @@ from pokedex.database import database_operation as db_ops
 from pokedex.repositories import pokemon_repository
 from pokedex.schemas.pokemon import Pokemon
 from pokedex.schemas.evolution import EvolutionNode
-from pokedex.Services import attack_sevice
 from pokedex.core.exceptions import PokemonNotFoundError, PokemonAlreadyScannedError, TablePokemonIsEmptyError
 
 
@@ -36,7 +35,7 @@ def scan_pokemon(pokemon_id: int) -> Pokemon:
     pairs = f_pokapi.get_chaine_evolution(pokemon_id)
     pokemon_repository.insert_evolutions(pairs)
 
-    attack_sevice.scan_attacks_of_pokemon(pokemon.number)
+
     return pokemon
 
 def get_premier_de_la_chaine(number: int) -> int | None:

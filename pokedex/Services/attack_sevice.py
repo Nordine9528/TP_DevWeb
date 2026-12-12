@@ -1,5 +1,7 @@
 from pokedex.core.exceptions import PokemonNotFoundError, AttackNotFoundError
 
+from concurrent.futures import ThreadPoolExecutor
+
 from pokedex.Clients import pokeapi as f_pokapi
 from pokedex.repositories import attack_repository
 from pokedex.schemas.attacks import Attack
@@ -24,14 +26,14 @@ def _fetch_and_store_attacks(pokemon_id: int) -> None:
     attack_repository.insert_pokemon_attacks(pokemon_id, move_ids)
 
 
-def get_pokemon_attacks(number: int) -> list[Attack]:
-    if not pokemon_repository.pokemon_exist(number):
-        raise PokemonNotFoundError(number)
+def get_pokemon_attacks(pokemon_id: int) -> list[Attack]:
+    if not pokemon_repository.pokemon_exist(pokemon_id):
+        raise PokemonNotFoundError(pokemon_id)
 
-    attacks = attack_repository.get_attacks_of_pokemon(number)
+    attacks = attack_repository.get_attacks_of_pokemon(pokemon_id)
     if not attacks:
-        _fetch_and_store_attacks(number)
-        attacks = attack_repository.get_attacks_of_pokemon(number)
+        _fetch_and_store_attacks(pokemon_id)
+        attacks = attack_repository.get_attacks_of_pokemon(pokemon_id)
 
     return attacks
 
@@ -39,9 +41,16 @@ def get_pokemon_attacks(number: int) -> list[Attack]:
 def scan_attacks_of_pokemon(number: int) -> None:
     move_ids = f_pokapi.get_pokemon_ability_ids(number)
 
-    for move_id in move_ids:
-        if not attack_repository.attack_exists(move_id):
-            attack_repository.insert_attack(build_attack_scheme(move_id))
+    #on garde seulement les attack ids pas dans la DB dans le main thread
+    missing_ids = [m for m in move_ids if not attack_repository.attack_exists(m)]
+
+    #appel http en //
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        attacks = list(pool.map(build_attack_scheme, missing_ids))
+
+    #main thread
+    for attack in attacks:
+        attack_repository.insert_attack(attack)
 
     attack_repository.insert_pokemon_attacks(number, move_ids)
 
