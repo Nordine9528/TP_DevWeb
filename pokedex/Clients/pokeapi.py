@@ -130,15 +130,15 @@ def get_item_properties(item_id: int):
     prix_vente, *_ = [price["sell_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
     prix_achat, *_ = [price["purchase_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
 
-    result = {
+
+    if r.status_code==200:
+        return {
         "id": id,
         "name_en": name_en,
         "name_fr": name_fr,
-        "prix_vente": prix_vente,
-        "prix_achat": prix_achat
+        "prix_vente": prix_vente or 0,
+        "prix_achat": prix_achat or 0
     }
 
-    if r.status_code==200:
-        return result
 
     return {}

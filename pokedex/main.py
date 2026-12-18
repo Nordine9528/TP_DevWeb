@@ -102,7 +102,7 @@ def get_pokemons_with_attack(attack_id: int):
 @app.get("/balls/{id}")
 def get_balls(item_id : int):
     try:
-        item_service.store_item(item_id)
+        return item_service.store_item(item_id)
     except ItemNotFoundError:
         raise HTTPException(status_code=404, detail="Item non trouvable")
 

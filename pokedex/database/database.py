@@ -61,7 +61,7 @@ def init_db():
     """)
 
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS balls(
+        CREATE TABLE IF NOT EXISTS Items(
             id INTEGER PRIMARY KEY,
             name TEXT NOT NULL,
             name_fr TEXT NOT NULL,
