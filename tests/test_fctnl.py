@@ -1,7 +1,7 @@
 import requests
 import random
 import pytest
-import json
+
 
 API_TOKEN = "ENSEA2026"
 HEADERS = {"Authorization": f"Bearer {API_TOKEN}"}
@@ -40,23 +40,37 @@ def test_get_chain_evolution():
     print(r.json())
 
 
+def fonction():
+    master_ball_id = 2
+    r = requests.get(f"https://pokeapi.co/api/v2/item/{master_ball_id}")
+    rjson =  r.json()
 
+    id = rjson["id"]
+    name_en = rjson["name"]
+    name_fr, *_ = [key["name"] for key in rjson["names"] if key["language"]["name"] == "fr" ]
+    prix_vente, *_ = [price["sell_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
+    prix_achat, *_ = [price["purchase_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
 
-
-
-def test_detail_ability():
-    id = 8
-
-    caracs ={
-        "id":8,
-        "name":"ice-punch",
-        "name_fr":"Poing Glace",
-        "type":"ice",
-        "power":75,
-        "accuracy":100,
-        "pp":15,
+    result = {
+        "id": id,
+        "name_en": name_en,
+        "name_fr": name_fr,
+        "prix_vente": prix_vente,
+        "prix_achat": prix_achat
     }
-    """
-    caracs = ["nom anglais, nom fr, type, power, accuracy, pp] 
-    """
-    assert extract_caracs_from_ability(id) == caracs
+
+    if r.status_code==200:
+        return result
+
+    return {}
+
+
+def test_py():
+    result = {
+        "id": 1,
+        "name_en" : "master-ball",
+        "name_fr" : "Master Ball",
+        "prix_vente" : 0,
+        "prix_achat" : None
+    }
+    assert fonction() == result
