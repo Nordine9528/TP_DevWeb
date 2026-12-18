@@ -10,3 +10,6 @@ class TablePokemonIsEmptyError(Exception):
 
 class AttackNotFoundError(Exception):
     pass
+
+class ItemNotFoundError(Exception):
+    pass

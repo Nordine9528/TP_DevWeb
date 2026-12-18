@@ -119,3 +119,26 @@ def get_extract_specs_from_ability(ability_id: int):
         "accuracy": data["accuracy"],
         "pp": data["pp"],
     }
+
+def get_item_properties(item_id: int):
+    r = requests.get(f"https://pokeapi.co/api/v2/item/{item_id}")
+    rjson =  r.json()
+
+    id = rjson["id"]
+    name_en = rjson["name"]
+    name_fr, *_ = [key["name"] for key in rjson["names"] if key["language"]["name"] == "fr" ]
+    prix_vente, *_ = [price["sell_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
+    prix_achat, *_ = [price["purchase_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
+
+    result = {
+        "id": id,
+        "name_en": name_en,
+        "name_fr": name_fr,
+        "prix_vente": prix_vente,
+        "prix_achat": prix_achat
+    }
+
+    if r.status_code==200:
+        return result
+
+    return {}

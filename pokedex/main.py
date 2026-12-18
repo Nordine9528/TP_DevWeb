@@ -9,10 +9,10 @@ from pokedex.schemas.pokemon import Pokemon
 from pokedex.schemas.SearchPkms_Params import SearchPokemonParams
 from pokedex.schemas.attacks import Attack
 
-from pokedex.Services import pokemon_service, attack_sevice
+from pokedex.Services import pokemon_service, attack_sevice, item_service
 from pokedex.core.security import verify_token
 
-from pokedex.core.exceptions import PokemonNotFoundError, AttackNotFoundError, PokemonAlreadyScannedError
+from pokedex.core.exceptions import PokemonNotFoundError, AttackNotFoundError, PokemonAlreadyScannedError, ItemNotFoundError
 
 app = FastAPI()
 
@@ -98,3 +98,11 @@ def get_pokemons_with_attack(attack_id: int):
         return attack_sevice.get_pokemons_with_attack(attack_id)
     except AttackNotFoundError:
         raise HTTPException(status_code=404, detail="Attaque non trouvee")
+
+@app.get("/balls/{id}")
+def get_balls(item_id : int):
+    try:
+        item_service.store_item(item_id)
+    except ItemNotFoundError:
+        raise HTTPException(status_code=404, detail="Item non trouvable")
+

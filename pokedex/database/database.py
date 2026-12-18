@@ -60,6 +60,16 @@ def init_db():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS balls(
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            name_fr TEXT NOT NULL,
+            purchase_price INTEGER NOT NULL,
+            sell_price INTEGER NOT NULL
+        )
+    """)
+
     connection.commit()
     connection.close()
     print("Base de données creee avec succes.")
