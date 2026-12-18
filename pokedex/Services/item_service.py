@@ -14,3 +14,10 @@ def store_item(item_id : int) -> Items:
     item = build_items_schemes(item_id)
     item_repo.insert_item_in2_db(item)
     return item
+
+def scan_balls() -> list[Items]:
+    return [store_item(ball_id) for ball_id in f_pokapi.get_gen1_ball_ids()]
+
+
+def get_all_balls() -> list[Items]:
+    return item_repo.get_all_balls()

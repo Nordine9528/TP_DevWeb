@@ -2,7 +2,7 @@ from pydantic import BaseModel
 
 class Items(BaseModel):
     id: int
-    name_en: str
+    name: str
     name_fr: str
-    prix_vente: int | None = None
-    prix_achat: int | None = None
+    purchase_price: int = 0
+    sell_price: int = 0

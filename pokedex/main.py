@@ -6,8 +6,9 @@ from .database import database, database_operation
 
 from pokedex.schemas.evolution import EvolutionNode
 from pokedex.schemas.pokemon import Pokemon
-from pokedex.schemas.SearchPkms_Params import SearchPokemonParams
 from pokedex.schemas.attacks import Attack
+from pokedex.schemas.items import Items
+from pokedex.schemas.SearchPkms_Params import SearchPokemonParams
 
 from pokedex.Services import pokemon_service, attack_sevice, item_service
 from pokedex.core.security import verify_token
@@ -99,10 +100,18 @@ def get_pokemons_with_attack(attack_id: int):
     except AttackNotFoundError:
         raise HTTPException(status_code=404, detail="Attaque non trouvee")
 
-@app.get("/balls/{id}")
+@app.get("/item/{id}")
 def get_balls(item_id : int):
     try:
         return item_service.store_item(item_id)
     except ItemNotFoundError:
         raise HTTPException(status_code=404, detail="Item non trouvable")
 
+@app.get("/balls/scan", response_model=list[Items], dependencies=[Depends(verify_token)])
+def scan_balls():
+    return item_service.scan_balls()
+
+
+@app.get("/balls", response_model=list[Items])
+def list_balls():
+    return item_service.get_all_balls()

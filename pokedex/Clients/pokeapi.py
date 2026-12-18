@@ -142,9 +142,21 @@ def get_item_properties(item_id: int):
     if r.status_code==200:
         return {
             "id": id,
-            "name_en": name_en,
+            "name": name_en,
             "name_fr": name_fr,
-            "prix_vente": prix_vente or 0,
-            "prix_achat": prix_achat or 0
+            "purchase_price": prix_achat or 0,
+            "sell_price": prix_vente or 0,
         }
 
+def get_gen1_ball_ids() -> list[int]:
+    response = requests.get("https://pokeapi.co/api/v2/item-category/34/")
+    rjson = response.json()
+
+    ball_ids = []
+    for item in rjson["items"]:
+        ball = requests.get(item["url"]).json()
+        gen, *_ = [g["generation"]["name"] for g in ball["game_indices"]]
+        if "generation-i" in gen:
+            ball_ids.append(ball["id"])
+
+    return ball_ids
