@@ -123,22 +123,28 @@ def get_extract_specs_from_ability(ability_id: int):
 def get_item_properties(item_id: int):
     r = requests.get(f"https://pokeapi.co/api/v2/item/{item_id}")
     rjson =  r.json()
+    prix_vente, prix_achat = 0, 0
+
+    if r.status_code != 200:
+        return None
 
     id = rjson["id"]
     name_en = rjson["name"]
     name_fr, *_ = [key["name"] for key in rjson["names"] if key["language"]["name"] == "fr" ]
-    prix_vente, *_ = [price["sell_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
-    prix_achat, *_ = [price["purchase_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
+
+    versions = [price["version_group"]["name"] for price in rjson["prices"]]
+
+    if "red-blue" in versions:
+        prix_vente, *_ = [price["sell_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
+        prix_achat, *_ = [price["purchase_price"] for price in rjson["prices"] if price["version_group"]["name"] == "red-blue"]
 
 
     if r.status_code==200:
         return {
-        "id": id,
-        "name_en": name_en,
-        "name_fr": name_fr,
-        "prix_vente": prix_vente or 0,
-        "prix_achat": prix_achat or 0
-    }
+            "id": id,
+            "name_en": name_en,
+            "name_fr": name_fr,
+            "prix_vente": prix_vente or 0,
+            "prix_achat": prix_achat or 0
+        }
 
-
-    return {}
